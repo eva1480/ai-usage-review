@@ -343,6 +343,7 @@ def run(args: argparse.Namespace) -> int:
     records = {"from": oldest.isoformat() if oldest and oldest > start else None,
                "may_be_deleted": start < today - timedelta(days=period.KEPT_DAYS)}
     totals = machine.totals(sessions, start, end, tz)
+    by_day = machine.days(sessions, start, end, tz)
     targets = _targets(sessions, start, end, tz)
 
     # Conversations with a saved answer cost nothing, so they are not in the estimate
@@ -357,7 +358,7 @@ def run(args: argparse.Namespace) -> int:
     spent = _Spent()
     try:
         return _classify_and_write(args, settings, (start, end, tz), records, totals,
-                                   targets, warnings, spent)
+                                   by_day, targets, warnings, spent)
     except classify.ClassifyError as e:
         _error(str(e))
         code = EXIT_STOPPED
@@ -394,7 +395,8 @@ class _Spent:
 
 
 def _classify_and_write(args: argparse.Namespace, settings: dict, days: tuple, records: dict,
-                        totals: dict, targets: list, warnings: list, spent: _Spent) -> int:
+                        totals: dict, by_day: list, targets: list, warnings: list,
+                        spent: _Spent) -> int:
     start, end, tz = days
     requests, details = [], []
     left_out = 0
@@ -420,7 +422,7 @@ def _classify_and_write(args: argparse.Namespace, settings: dict, days: tuple, r
     analysis = {"skill_version": config.SKILL_VERSION, "model": settings["model"],
                 "effort": settings["effort"]}
     doc = output.build_file(settings["member"], settings["project"], start, end,
-                            analysis, totals, requests, random.Random())
+                            analysis, totals, by_day, requests, random.Random())
     problems = output.validate(doc)
     if problems:
         _error("Nothing was written, because the data file failed its check:\n"

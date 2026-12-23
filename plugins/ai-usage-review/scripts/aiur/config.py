@@ -4,7 +4,11 @@ import os
 import sys
 from pathlib import Path
 
-SKILL_VERSION = "0.2.0"
+SKILL_VERSION = "0.3.0"
+# Saved answers are reused while this stays the same, so a release that classifies in the same way
+# costs no tokens. Raise it to SKILL_VERSION only to have every conversation classified again. A
+# change of the prompt, the answer schema or the digest needs nothing: they are in the key too
+ANSWER_VERSION = "0.2.0"
 # Used for classification unless the settings file says otherwise
 DEFAULT_MODEL = "claude-sonnet-5-6"
 DEFAULT_EFFORT = "medium"

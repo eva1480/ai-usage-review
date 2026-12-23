@@ -118,6 +118,16 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual(second.requests, first.requests)
         self.assertEqual((second.model, second.effort), (first.model, first.effort))
 
+    def test_saved_answer_survives_a_release_that_classifies_the_same_way(self):
+        runner = FakeRunner(self.projects)
+        self.classify(runner)
+        with mock.patch.object(config, "SKILL_VERSION", "99.0.0"):
+            self.classify(runner)
+        self.assertEqual(len(runner.calls), 1)
+        with mock.patch.object(config, "ANSWER_VERSION", "99.0.0"):
+            self.classify(runner)
+        self.assertEqual(len(runner.calls), 2)
+
     def test_mismatched_answer_is_not_cached(self):
         runner = FakeRunner(self.projects, effort="high")
         for _ in range(2):

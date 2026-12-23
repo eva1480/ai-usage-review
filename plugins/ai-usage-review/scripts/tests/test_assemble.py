@@ -55,6 +55,11 @@ class AssembleTest(unittest.TestCase):
         records, _ = build([user(at(14, 0, 30))], [answer()])
         self.assertEqual(len(records), 1)
 
+    def test_date_is_the_local_day_of_the_first_message(self):
+        # 0:30 on 12/16 in JST is 12/15 in UTC. The work goes on into the next day
+        records, _ = build([user(at(16, 0, 30)), user(at(17, 9))], [answer(0, 1)])
+        self.assertEqual([r["date"] for r in records], ["2026-12-16"])
+
     def test_claude_instructed_request_has_null_condition_and_judgments(self):
         records, details = build([user(at(15), sender="claude")], [answer()])
         for r in (records[0], details[0]):
@@ -66,7 +71,7 @@ class AssembleTest(unittest.TestCase):
         text = "架" * 300  # ja-sample
         records, details = build([user(at(15), text)], [answer()])
         self.assertEqual(set(records[0]), {
-            "work", "instructed_by", "condition", "condition_via", "deviations",
+            "date", "work", "instructed_by", "condition", "condition_via", "deviations",
             "course_changes", "stops", "wording_fixes", "judgments", "outcome",
             "tokens", "steps", "mismatches"})
         self.assertEqual(records[0]["instructed_by"], "self")

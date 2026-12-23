@@ -108,7 +108,7 @@ You can delete the folder when you have read the report.
 
 The data file is there for teams that want to add up their numbers. This plugin does not send it anywhere or include a tool to combine it.
 
-The data file also has the dates of the period, your name, the project label if you set one, and the names of the models, skills and custom commands you used. Check it before you share it: a name can show what you work on.
+The data file also has the dates of the period, the date of each request (not the time), counts for each day, your name, the project label if you set one, and the names of the models, skills and custom commands you used. Check it before you share it: a name can show what you work on, and the dates show which days you worked.
 
 ## Your data
 

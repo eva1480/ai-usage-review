@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from dataclasses import replace
 from datetime import date, timedelta, tzinfo
 
 from aiur import period
@@ -118,6 +119,24 @@ def _skills(calls: Counter) -> list:
 def _models(replies: Counter) -> list:
     return [{"model": model, "effort": effort, "replies": n}
             for (model, effort), n in sorted(replies.items(), key=lambda x: (-x[1], x[0]))]
+
+
+def days(sessions: list[Session], start: date, end: date, tz: tzinfo) -> list:
+    """The totals of each day with a record, in order, so that a reader can add up any days.
+
+    A conversation that goes on past midnight counts on both days. Unreadable lines have no day, so
+    only the totals of the whole period count them.
+    """
+    by_day: dict = {}
+    for number, session in enumerate(sessions):
+        for e in session.events:
+            day = period.local_date(e.ts, tz)
+            if start <= day <= end:
+                by_day.setdefault(day, {}).setdefault(number, []).append(e)
+    return [{"date": day.isoformat(),
+             "totals": totals([replace(sessions[number], events=events, bad_lines=0)
+                               for number, events in by_day[day].items()], day, day, tz)}
+            for day in sorted(by_day)]
 
 
 def totals(sessions: list[Session], start: date, end: date, tz: tzinfo) -> dict:

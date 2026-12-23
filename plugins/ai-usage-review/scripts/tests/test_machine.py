@@ -197,5 +197,36 @@ class TotalsTest(unittest.TestCase):
         self.assertEqual(result["sessions_using"]["skill"], 0)
 
 
+class DaysTest(unittest.TestCase):
+    def days(self, *sessions, start=START, end=END):
+        return {d["date"]: d["totals"] for d in machine.days(list(sessions), start, end, JST)}
+
+    def test_days_add_up_to_the_period(self):
+        # 10:00 on 12/15, then 0:10 on 12/16 (JST)
+        next_day = 14 * 60 + 10
+        a = session([said(0), at(1, tokens_in=10, tokens_out=1, model="claude-a-1", message_id="m1"),
+                     used(2, "Read", "Skill"), said(next_day), used(next_day + 3, "Read"),
+                     at(next_day + 4, tokens_in=5, model="claude-a-1", message_id="m2"),
+                     at(next_day + 5, "marker", marker="rate_limit")], bad_lines=2)
+        b = session([said(30), used(33, "Bash")], session_id="b")
+        whole, days = totals(a, b), self.days(a, b)
+        self.assertEqual(list(days), ["2026-12-15", "2026-12-16"])
+        for key in ("active_days", "work_minutes", "compactions", "limit_hits", "tool_errors"):
+            self.assertEqual(sum(d[key] for d in days.values()), whole[key], key)
+        for group in ("tokens", "tool_calls"):
+            for key, count in whole[group].items():
+                self.assertEqual(sum(d[group][key] for d in days.values()), count, key)
+        self.assertEqual(sum(d["models"][0]["replies"] for d in days.values()), 2)
+        # The conversation that goes on past midnight counts on both days
+        self.assertEqual(([d["sessions"] for d in days.values()], whole["sessions"]), ([2, 1], 2))
+        # Unreadable lines have no day
+        self.assertEqual(([d["bad_lines"] for d in days.values()], whole["bad_lines"]), ([0, 0], 2))
+
+    def test_days_outside_the_period_and_without_records_are_left_out(self):
+        a = session([said(-3 * 24 * 60), said(0), said(2 * 24 * 60)])
+        self.assertEqual(list(self.days(a)), ["2026-12-15", "2026-12-17"])
+        self.assertEqual(self.days(a, end=date(2026, 12, 14)), {})
+
+
 if __name__ == "__main__":
     unittest.main()

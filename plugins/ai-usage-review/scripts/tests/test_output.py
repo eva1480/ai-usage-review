@@ -34,7 +34,7 @@ def totals():
 
 def record(**over):
     r = {
-        "work": "implement", "instructed_by": "self", "condition": "explicit",
+        "date": "2026-12-15", "work": "implement", "instructed_by": "self", "condition": "explicit",
         "condition_via": ["issue"],
         "deviations": [{"what": "unverified", "noticed_by": "self"}],
         "course_changes": 1, "stops": 0, "wording_fixes": 2,
@@ -51,6 +51,8 @@ def claude_record():
 
 def make(requests=None, member="test-member", project="架空の案件"):  # ja-sample
     return output.build_file(member, project, START, END, dict(ANALYSIS), totals(),
+                             [{"date": "2026-12-15", "totals": totals()},
+                              {"date": "2026-12-17", "totals": totals()}],
                              [record(), claude_record()] if requests is None else requests,
                              random.Random(1))
 
@@ -76,10 +78,10 @@ RECORDS = {"from": None, "may_be_deleted": False}
 class BuildFileTest(unittest.TestCase):
     def test_build_file_shape(self):
         doc = make()
-        self.assertEqual(doc["schema_version"], 1)
+        self.assertEqual(doc["schema_version"], 2)
         self.assertEqual(doc["period"], {"start": "2026-12-14", "end": "2026-12-20"})
         self.assertEqual(set(doc), {"schema_version", "member", "project", "period",
-                                    "analysis", "totals", "requests"})
+                                    "analysis", "totals", "days", "requests"})
 
     def test_requests_are_shuffled_with_seeded_rng(self):
         requests = [record(steps=i) for i in range(10)]
@@ -158,9 +160,25 @@ class ValidateTest(unittest.TestCase):
         for key, value in (("start", "2026-12-21"), ("start", "made-up"), ("end", "sample text")):
             self.assertRejected(lambda d: d["period"].__setitem__(key, value))
 
+    def test_dates_must_be_in_the_period(self):
+        for value in ("2026-12-13", "2026-12-21", "2026-12-15T10:00", "12/15", None):
+            self.assertRejected(lambda d: d["requests"][0].__setitem__("date", value))
+            self.assertRejected(lambda d: d["days"][0].__setitem__("date", value))
+
+    def test_days_are_in_order_without_repeats_and_hold_whole_totals(self):
+        self.assertRejected(lambda d: d["days"].reverse())
+        self.assertRejected(lambda d: d["days"][1].__setitem__("date", "2026-12-15"))
+        self.assertRejected(lambda d: d["days"][0]["totals"].pop("skills"))
+        self.assertRejected(lambda d: d["days"][0]["totals"].__setitem__("sessions", -1))
+        self.assertRejected(lambda d: d.__setitem__("days", None))
+        doc = make()
+        doc["days"] = []
+        self.assertEqual(output.validate(doc), [])
+
     def test_validate_accepts_any_first_day(self):
         doc = make()
         doc["period"] = {"start": "2026-12-15", "end": "2026-12-15"}
+        doc["days"] = doc["requests"] = []
         self.assertEqual(output.validate(doc), [])
 
     def test_validate_rejects_missing_key_and_wrong_shape(self):
@@ -168,7 +186,7 @@ class ValidateTest(unittest.TestCase):
         self.assertRejected(lambda d: d["requests"][0].pop("work"))
         self.assertRejected(lambda d: d.__setitem__("requests", "sample text"))
         self.assertRejected(lambda d: d["requests"].append("sample text"))
-        self.assertRejected(lambda d: d.__setitem__("schema_version", 2))
+        self.assertRejected(lambda d: d.__setitem__("schema_version", 1))
         self.assertRejected(lambda d: d.__setitem__("project", None))
 
     def test_validate_rejects_member_unsafe_for_file_name(self):

@@ -119,7 +119,7 @@ def actual_model_effort(projects_root: Path, session_id: str) -> tuple:
 
 def _cache_path(cache_dir: Path, digest_text: str, system_prompt: str,
                 model: str, effort: str) -> Path:
-    key = "\0".join((digest_text, config.SKILL_VERSION, model, effort, system_prompt,
+    key = "\0".join((digest_text, config.ANSWER_VERSION, model, effort, system_prompt,
                      json.dumps(schema.ANSWER_SCHEMA, sort_keys=True)))
     return cache_dir / (hashlib.sha256(key.encode("utf-8", "replace")).hexdigest() + ".json")
 

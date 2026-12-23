@@ -30,7 +30,7 @@ def build_requests(session: Session, answers: List[dict], facts: List[TurnFacts]
             continue
         stop = positions[last + 1] if last + 1 < len(turns) else len(session.events)
         events = _without_scheduled(session.events[positions[first]:stop])
-        record = _record(answer, head.sender, events)
+        record = _record(answer, head.sender, period.local_date(head.ts, tz), events)
         taken = last
         records.append(record)
         details.append(dict(record,
@@ -54,7 +54,7 @@ def _without_scheduled(events: list) -> list:
     return kept
 
 
-def _record(answer: dict, sender: str, events: list) -> dict:
+def _record(answer: dict, sender: str, day: date, events: list) -> dict:
     """Copies key by key, so that extra keys in an answer never reach the data file."""
     by_claude = sender == "claude"
     judgments = None
@@ -62,6 +62,7 @@ def _record(answer: dict, sender: str, events: list) -> dict:
         judgments = {k: answer["judgments"][k]
                      for k in ("asked_reason", "asked_evidence", "added_own", "accepted")}
     return {
+        "date": day.isoformat(),  # the day only: the data file holds no times
         "work": answer["work"],
         "instructed_by": "claude" if by_claude else "self",
         "condition": None if by_claude else answer["condition"],

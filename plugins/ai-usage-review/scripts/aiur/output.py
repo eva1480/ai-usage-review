@@ -12,13 +12,14 @@ from typing import List, Optional, Tuple
 
 from aiur import config, machine, schema, texts
 
+SCHEMA_VERSION = 2
 SUMMARY_LIMIT = 6000
 _MAX_EXAMPLES = 5
 _EXCERPT_CHARS = 300
 
 _TIMESTAMP = re.compile(r"T\d\d:")
 # A skill of a plugin is "plugin:skill", which can look like a time. It has its own pattern
-_SKILL_NAME_PATH = re.compile(r"doc\.totals\.skills\[\d+\]\.name")
+_SKILL_NAME_PATH = re.compile(r"doc(?:\.days\[\d+\])?\.totals\.skills\[\d+\]\.name")
 _DATE = re.compile(r"\d{4}-\d\d-\d\d")
 _COMMAND_ONLY = re.compile(r"/\S+(?:\s+(?:/\S+|\d+[smhd]))*")  # e.g. /loop 15m /demo
 _MEMBER = re.compile(r"[A-Za-z0-9_-]+")
@@ -38,10 +39,10 @@ _TOTAL_LISTS = {
     "models": ({"model": machine.MODEL_NAME, "effort": machine.EFFORT_NAME}, ("replies",)),
 }
 _RECORD_COUNTS = ("course_changes", "stops", "wording_fixes", "tokens", "steps")
-_RECORD_KEYS = ("work", "instructed_by", "condition", "condition_via", "deviations",
+_RECORD_KEYS = ("date", "work", "instructed_by", "condition", "condition_via", "deviations",
                 "judgments", "outcome", "mismatches") + _RECORD_COUNTS
 _DOC_KEYS = ("schema_version", "member", "project", "period", "analysis",
-             "totals", "requests")
+             "totals", "days", "requests")
 
 # How much a request counts toward each rule (0: not at all). All look at requests by the user only
 _RELATED = {
@@ -55,16 +56,17 @@ _RELATED = {
 
 
 def build_file(member: str, project: str, start: date, end: date, analysis: dict,
-               totals: dict, requests: List[dict], rng: random.Random) -> dict:
+               totals: dict, days: List[dict], requests: List[dict], rng: random.Random) -> dict:
     mixed = list(requests)
     rng.shuffle(mixed)
     return {
-        "schema_version": 1,
+        "schema_version": SCHEMA_VERSION,
         "member": member,
         "project": project,
         "period": {"start": start.isoformat(), "end": end.isoformat()},
         "analysis": analysis,
         "totals": totals,
+        "days": days,
         "requests": mixed,
     }
 
@@ -161,12 +163,13 @@ def validate(doc: dict) -> List[str]:
     if not _check_keys(doc, _DOC_KEYS, "doc", problems):
         return problems
 
-    if not _is_count(doc["schema_version"]) or doc["schema_version"] != 1:
-        problems.append("schema_version is not 1")
+    if not _is_count(doc["schema_version"]) or doc["schema_version"] != SCHEMA_VERSION:
+        problems.append("schema_version is not %d" % SCHEMA_VERSION)
     for problem in (member_problem(doc["member"]), project_problem(doc["project"])):
         if problem:
             problems.append(problem)
 
+    start = end = None
     if _check_keys(doc["period"], ("start", "end"), "period", problems):
         start = _check_date(doc["period"]["start"], "period.start", problems)
         end = _check_date(doc["period"]["end"], "period.end", problems)
@@ -178,29 +181,57 @@ def validate(doc: dict) -> List[str]:
         for key in analysis_keys:
             _check_string(doc["analysis"][key], "analysis." + key, problems)
 
-    totals = doc["totals"]
+    _check_totals(doc["totals"], "totals", problems)
+    _check_days(doc["days"], start, end, problems)
+
+    if not isinstance(doc["requests"], list):
+        problems.append("requests is not a list")
+    else:
+        for i, record in enumerate(doc["requests"]):
+            path = "requests[%d]" % i
+            _check_record(record, path, problems)
+            if isinstance(record, dict) and "date" in record:
+                _check_day(record["date"], path + ".date", start, end, problems)
+    return problems
+
+
+def _check_day(value, path: str, start: Optional[date], end: Optional[date],
+               problems: list) -> Optional[date]:
+    day = _check_date(value, path, problems)
+    if day and start and end and not start <= day <= end:
+        problems.append("%s is outside the period" % path)
+    return day
+
+
+def _check_days(days, start: Optional[date], end: Optional[date], problems: list) -> None:
+    before = None
+    for i, entry in enumerate(_check_list(days, "days", problems)):
+        path = "days[%d]" % i
+        if not _check_keys(entry, ("date", "totals"), path, problems):
+            continue
+        day = _check_day(entry["date"], path + ".date", start, end, problems)
+        if day and before and day <= before:
+            problems.append("%s.date is not after the day before it" % path)
+        before = day or before
+        _check_totals(entry["totals"], path + ".totals", problems)
+
+
+def _check_totals(totals, where: str, problems: list) -> None:
     if _check_keys(totals, _TOTAL_COUNTS + tuple(_TOTAL_GROUPS) + tuple(_TOTAL_LISTS),
-                   "totals", problems):
-        _check_counts(totals, _TOTAL_COUNTS, "totals", problems)
+                   where, problems):
+        _check_counts(totals, _TOTAL_COUNTS, where, problems)
         for group, keys in _TOTAL_GROUPS.items():
-            path = "totals." + group
+            path = "%s.%s" % (where, group)
             if _check_keys(totals[group], keys, path, problems):
                 _check_counts(totals[group], keys, path, problems)
         for key, (names, counts) in _TOTAL_LISTS.items():
-            path = "totals." + key
+            path = "%s.%s" % (where, key)
             for row in _check_list(totals[key], path, problems):
                 if _check_keys(row, tuple(names) + counts, path, problems):
                     _check_counts(row, counts, path, problems)
                     for name, pattern in names.items():
                         if not isinstance(row[name], str) or not pattern.fullmatch(row[name]):
                             problems.append("%s.%s does not have the expected form" % (path, name))
-
-    if not isinstance(doc["requests"], list):
-        problems.append("requests is not a list")
-    else:
-        for i, record in enumerate(doc["requests"]):
-            _check_record(record, "requests[%d]" % i, problems)
-    return problems
 
 
 def _check_record(record, path: str, problems: list) -> None:

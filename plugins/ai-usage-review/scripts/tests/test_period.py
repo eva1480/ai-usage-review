@@ -61,7 +61,7 @@ class PeriodTest(unittest.TestCase):
 
 class ConfigTest(unittest.TestCase):
     def test_constants(self):
-        self.assertEqual(config.SKILL_VERSION, "0.2.0")
+        self.assertEqual(config.SKILL_VERSION, "0.3.0")
         self.assertEqual(config.DEFAULT_MODEL, "claude-sonnet-5-6")
         self.assertEqual(config.DEFAULT_EFFORT, "medium")
         self.assertEqual(config.LANGS, ("en", "ja"))

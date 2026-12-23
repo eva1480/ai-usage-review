@@ -422,6 +422,7 @@ class CliTest(unittest.TestCase):
                                            "effort": config.DEFAULT_EFFORT})
         self.assertEqual(len(doc["requests"]), 2)
         self.assertEqual(doc["totals"]["sessions"], 2)
+        self.assertLessEqual({r["date"] for r in doc["requests"]}, {d["date"] for d in doc["days"]})
         # coordinated holds a request that Claude started
         self.assertEqual(sorted(r["instructed_by"] for r in doc["requests"]), ["claude", "self"])
         self.assertEqual(self.written(), [
