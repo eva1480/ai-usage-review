@@ -1,0 +1,34 @@
+[
+  {
+    "id": "accepted_ratio_high",
+    "metric": "accepted_ratio",
+    "op": ">=",
+    "threshold": 0.6,
+    "min_count": 5,
+    "message": "Key decisions accepted as proposed"
+  },
+  {
+    "id": "self_noticed_ratio_low",
+    "metric": "self_noticed_ratio",
+    "op": "<=",
+    "threshold": 0.3,
+    "min_count": 4,
+    "message": "Mismatches you caught yourself"
+  },
+  {
+    "id": "unverified_ratio_high",
+    "metric": "unverified_ratio",
+    "op": ">=",
+    "threshold": 0.3,
+    "min_count": 4,
+    "message": "Requests where Claude skipped verification"
+  },
+  {
+    "id": "no_condition_ratio_high",
+    "metric": "no_condition_ratio",
+    "op": ">=",
+    "threshold": 0.5,
+    "min_count": 4,
+    "message": "Requests started without a definition of done"
+  }
+]

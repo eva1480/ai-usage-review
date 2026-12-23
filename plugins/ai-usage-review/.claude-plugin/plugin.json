@@ -1,0 +1,6 @@
+{
+  "name": "ai-usage-review",
+  "version": "0.2.0",
+  "author": {"name": "eva1480"},
+  "description": "Review your Claude Code use over any period: a private report and a data file, made from your transcripts"
+}

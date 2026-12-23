@@ -1,0 +1,8 @@
+{
+  "name": "ai-usage-review",
+  "description": "Review of your Claude Code use over any period, made from your own transcripts.",
+  "owner": {"name": "eva1480"},
+  "plugins": [
+    {"name": "ai-usage-review", "source": "./plugins/ai-usage-review"}
+  ]
+}

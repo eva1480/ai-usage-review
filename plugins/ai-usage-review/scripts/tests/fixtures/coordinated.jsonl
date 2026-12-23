@@ -1,0 +1,21 @@
+{"type": "user", "timestamp": "2026-12-14T01:00:00Z", "sessionId": "s1", "message": {"role": "user", "content": "Background (from the session that started this one):\nThis is a sample request"}}
+{"type": "user", "timestamp": "2026-12-14T01:00:10Z", "sessionId": "s1", "message": {"role": "user", "content": "<cross-session-message from=\"x\">sample notice</cross-session-message>"}}
+{"type": "queue-operation", "operation": "enqueue", "timestamp": "2026-12-14T01:00:15Z", "sessionId": "s1", "content": "one more thing while you work"}
+{"type": "queue-operation", "operation": "remove", "reason": "absorbed_mid_turn", "timestamp": "2026-12-14T01:00:16Z", "sessionId": "s1", "content": "one more thing while you work"}
+{"type": "queue-operation", "operation": "remove", "reason": "other", "timestamp": "2026-12-14T01:00:17Z", "sessionId": "s1", "content": "text that does not count"}
+{"type": "user", "timestamp": "2026-12-14T01:00:30Z", "sessionId": "s1", "message": {"role": "user", "content": "a message on a normal row"}}
+{"type": "queue-operation", "operation": "remove", "reason": "absorbed_mid_turn", "timestamp": "2026-12-14T01:00:31Z", "sessionId": "s1", "content": "a message on a normal row"}
+{"type": "user", "timestamp": "2026-12-14T01:00:40Z", "sessionId": "s1", "message": {"role": "user", "content": "<task-notification>sample notification</task-notification>"}}
+{"type": "user", "timestamp": "2026-12-14T01:00:41Z", "sessionId": "s1", "message": {"role": "user", "content": "Base directory for this skill: /tmp/x"}}
+{"type": "attachment", "timestamp": "2026-12-14T01:01:00Z", "sessionId": "s1", "attachment": {"type": "queued_command", "prompt": "a queued message as a string", "origin": {"kind": "human"}}}
+{"type": "attachment", "timestamp": "2026-12-14T01:01:10Z", "sessionId": "s1", "attachment": {"type": "queued_command", "prompt": [{"type": "text", "text": "a queued message as blocks"}, {"type": "image", "source": {}}], "origin": {"kind": "human"}}}
+{"type": "attachment", "timestamp": "2026-12-14T01:01:20Z", "sessionId": "s1", "attachment": {"type": "queued_command", "prompt": "a message on a normal row", "origin": {"kind": "human"}}}
+{"type": "attachment", "timestamp": "2026-12-14T01:01:30Z", "sessionId": "s1", "attachment": {"type": "queued_command", "prompt": "<task-notification>sample</task-notification>", "origin": {"kind": "task-notification"}}}
+{"type": "attachment", "timestamp": "2026-12-14T01:01:40Z", "sessionId": "s1", "attachment": {"type": "queued_command", "prompt": "sample sent by a peer", "origin": {"kind": "peer"}}}
+{"type": "queue-operation", "operation": "remove", "reason": "absorbed_mid_turn", "timestamp": "2026-12-14T04:00:00Z", "sessionId": "s1", "content": "a pair far apart"}
+{"type": "attachment", "timestamp": "2026-12-14T04:05:23Z", "sessionId": "s1", "attachment": {"type": "queued_command", "prompt": "a pair far apart", "origin": {"kind": "human"}}}
+{"type": "queue-operation", "operation": "remove", "reason": "absorbed_mid_turn", "timestamp": "2026-12-14T04:10:00Z", "sessionId": "s1", "content": "one more pair"}
+{"type": "attachment", "timestamp": "2026-12-14T04:14:54Z", "sessionId": "s1", "attachment": {"type": "queued_command", "prompt": "one more pair", "origin": {"kind": "human"}}}
+{"type": "user", "timestamp": "2026-12-14T04:20:00Z", "sessionId": "s1", "message": {"role": "user", "content": "short reply"}}
+{"type": "queue-operation", "operation": "remove", "reason": "absorbed_mid_turn", "timestamp": "2026-12-14T04:20:05Z", "sessionId": "s1", "content": "short reply"}
+{"type": "queue-operation", "operation": "remove", "reason": "absorbed_mid_turn", "timestamp": "2026-12-14T04:20:06Z", "sessionId": "s1", "content": "short reply"}

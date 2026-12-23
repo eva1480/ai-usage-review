@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>[[tab_title]] {{period}}</title>
+<style>
+/* Named by role. Everything below, drawings included, takes its colors from here */
+:root{
+  color-scheme:light;
+  --ground:#f0f5ef; --band:#d2e4d3; --band-hill:#bcd6bf;
+  --card:#fbfdfa; --edge:#cfdecf; --track:#dfebdf; --shadow:rgba(40,60,80,.35);
+  --lead-card:#eff8f0; --lead-edge:#a3c9b0; --overall-line:#b5d0bb;
+  --ink:#22302a; --ink-2:#50625a; --name-ink:#41584d; --selection:#bcdcc6;
+  --bar:#357a58; --bar-mid:#80b097; --bar-soft:#c3dccb;
+  --accent-1:#3f5f8c; --accent-2:#8099be; --accent-3:#b9c8de; --on-accent:#fff;
+  --tip:#e8eef6; --tip-ink:#263f63;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  background:var(--ground);color:var(--ink);
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
+  font-size:16px;line-height:1.8;overflow-wrap:anywhere;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+html[lang="en"] body{font-family:system-ui,"Segoe UI",Helvetica,Arial,sans-serif}
+::selection{background:var(--selection);color:var(--ink)}
+ul,dl{list-style:none}
+svg{display:block}
+.wrap{width:min(1080px,100% - 48px);margin-inline:auto}
+h1,h2,h3,h4{line-height:1.45;text-wrap:balance;word-break:auto-phrase}
+
+/* Heading and the period at a glance */
+.top{background:var(--band);position:relative;overflow:hidden}
+.top .hill{position:absolute;left:0;bottom:0;width:100%;height:92px}
+.top .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 250px;align-items:end;column-gap:32px;padding-top:26px}
+.title{align-self:center;padding-bottom:18px}
+.title h1{font-size:38px;font-weight:700;letter-spacing:.01em}
+.title p{font-size:17px}
+.title .who{color:var(--name-ink)}
+.art{width:250px;height:auto}
+.facts{grid-column:1/-1;display:grid;grid-template-columns:1.1fr 1.5fr 1fr 1fr;background:var(--card);border-radius:18px 18px 0 0;padding:16px 8px 12px}
+.facts>div{padding:0 22px;display:flex;flex-direction:column;justify-content:space-between}
+.facts>div+div{border-left:1px solid var(--edge)}
+.facts dt{font-size:14px;line-height:1.55;color:var(--ink-2)}
+.facts dt small{display:block;font-size:12.5px;text-wrap:balance;word-break:auto-phrase}
+.facts dd{font-size:15px;line-height:1.4}
+.facts b{font-size:32px;font-weight:700;margin-right:4px}
+
+/* Sections */
+section{margin-top:64px}
+section>h2,.wide>h2{display:flex;align-items:center;gap:12px;font-size:25px;font-weight:700;margin-bottom:18px}
+h2 svg{flex:none;width:34px;height:34px}
+.ico{fill:none;stroke:var(--accent-1);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* What stood out */
+.notice{margin-top:0;background:linear-gradient(var(--card),var(--ground) min(260px,100%));padding-top:26px}
+.cards{display:grid;gap:22px}
+.finding{
+  background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:28px 32px 30px;
+  box-shadow:0 10px 24px -18px var(--shadow);
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:44px;
+  grid-template-areas:"name scenes" "meter scenes" "desc scenes" "say scenes";
+  grid-template-rows:auto auto auto 1fr;
+}
+.finding:has(.scenes .empty){grid-template-areas:"name say" "meter say" "desc say" "scenes say"}
+.finding h3{grid-area:name;font-size:19px;font-weight:700}
+.meter{grid-area:meter;margin-top:10px}
+.meter .now{font-size:15px;line-height:1.3}
+.meter .now b{font-size:42px;font-weight:700;margin-left:6px}
+.gauge{position:relative;height:16px;border-radius:8px;background:var(--track);margin-top:8px}
+.gauge i{display:block;height:100%;width:calc(var(--v)*1%);border-radius:8px;background:var(--bar)}
+.desc{grid-area:desc;margin-top:16px;text-wrap:pretty;word-break:auto-phrase}
+.scenes{grid-area:scenes}
+/* Keeps the phrases in view beside a long list of examples */
+.say{grid-area:say;margin-top:20px;align-self:start;position:sticky;top:20px}
+.finding:has(.scenes .empty) .say{margin-top:0}
+.finding:has(.scenes .empty) .scenes{margin-top:20px}
+.finding h4{font-size:15px;font-weight:700;margin-bottom:8px}
+.scenes li{padding:12px 0;border-top:1px solid var(--edge);font-size:15px;line-height:1.75}
+.scenes li:last-child{padding-bottom:0}
+.scenes .res{font-size:14px;color:var(--ink-2)}
+.empty{color:var(--ink-2)}
+.say li{position:relative;width:fit-content;max-width:100%;background:var(--tip);color:var(--tip-ink);border-radius:14px 14px 14px 4px;padding:9px 16px;line-height:1.7;font-weight:600;-webkit-user-select:all;user-select:all;cursor:text}
+.say li+li{margin-top:8px}
+.say .hint{font-size:13px;color:var(--ink-2);margin-top:8px}
+.finding:first-child{padding:32px 36px 34px;border-color:var(--lead-edge);background:linear-gradient(var(--lead-card),var(--card) 70%)}
+.finding:first-child h3{font-size:23px}
+.finding:first-child .meter .now b{font-size:58px}
+.none{display:grid;grid-template-columns:150px minmax(0,1fr);gap:28px;align-items:center;background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:26px 32px}
+.none b{font-size:20px;line-height:1.6}
+.none svg{width:150px;height:auto}
+
+/* Numbers. Each section is one sheet, divided by lines */
+.sheet{background:var(--card);border:1px solid var(--edge);border-radius:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden}
+.cell{padding:26px 32px 28px;border-top:1px solid var(--edge);border-left:1px solid var(--edge);margin:-1px 0 0 -1px}
+.cell.all{grid-column:1/-1}
+.cell.tall{grid-row:span 2}
+.cell h3{font-size:17px;font-weight:700}
+.cell .sub{text-wrap:pretty;word-break:auto-phrase;font-size:13.5px;line-height:1.65;color:var(--ink-2)}
+.rows{display:grid;grid-template-columns:fit-content(11.5em) minmax(60px,1fr) auto;column-gap:14px;row-gap:11px;align-items:center;margin-top:16px;font-size:15px;line-height:1.5}
+.rows li{display:contents}
+.rows .track{height:14px;border-radius:0 5px 5px 0;background:linear-gradient(var(--edge),var(--edge)) 0 0/1px 100% no-repeat}
+.rows .track i{display:block;height:100%;width:calc(var(--v)*1%);min-width:min(4px,calc(var(--v)*100px));border-radius:0 5px 5px 0;background:var(--bar)}
+.rows .num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;min-width:2.2em}
+.rows.pct .track{border-radius:5px;background:var(--track)}
+.tall .rows{row-gap:20px;margin-top:20px}
+.rows li>span:first-child,.answers li>span{word-break:auto-phrase}
+
+.seg{display:flex;height:24px;margin-top:16px}
+.seg i{flex:var(--v) 1 0;min-width:min(4px,calc(var(--v)*100px));margin-right:min(2px,calc(var(--v)*100px));border-radius:4px}
+.three>:nth-child(1){--c:var(--bar)} .three>:nth-child(2){--c:var(--bar-mid)} .three>:nth-child(3){--c:var(--bar-soft)}
+.four>:nth-child(1){--c:var(--accent-1)} .four>:nth-child(2){--c:var(--accent-2)} .four>:nth-child(3){--c:var(--accent-3)} .four>:nth-child(4){--c:var(--bar-mid)}
+.seg i,.key .sw{background:var(--c)}
+.key{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:12px;font-size:15px}
+.key li{display:flex;align-items:center;gap:8px}
+.key .sw{width:14px;height:14px;border-radius:4px;flex:none}
+.key b{font-variant-numeric:tabular-nums}
+
+.answers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:18px}
+.answers li{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;align-items:center;font-size:15px;line-height:1.5}
+.answers svg{width:40px;height:40px}
+.answers circle.bg{fill:var(--c)}
+.answers .g{fill:none;stroke:var(--on-accent);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.answers li:nth-child(n+3) .g{stroke:var(--ink)}
+.answers b{font-size:22px;font-weight:700;margin-right:2px}
+.answers .n{display:block;line-height:1.3}
+
+.minor{margin-top:14px}
+.minor li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 0;font-size:15px;line-height:1.5}
+.minor li+li{border-top:1px solid var(--edge)}
+.minor svg{width:30px;height:30px}
+.minor b{font-size:22px;margin-right:3px}
+
+.result{display:grid;grid-template-columns:190px minmax(0,1fr);gap:48px;align-items:center}
+.ring{position:relative;width:190px;height:190px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:13;stroke:var(--track)}
+.ring .on{stroke:var(--bar);stroke-dasharray:var(--v) 100}
+.ring p{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;line-height:1.5}
+.ring b{font-size:36px;line-height:1.25}
+.result .rows{margin-top:0;row-gap:15px}
+
+.overall{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 28px;border-top:1px solid var(--overall-line);border-bottom:1px solid var(--overall-line);padding:20px 4px}
+.overall dt{font-size:13.5px;color:var(--ink-2)}
+.overall dd{font-size:17px;font-weight:700;line-height:1.6}
+/* Names can be any length, so they go on the line above the bar and never change its length */
+.usage{margin-top:22px}
+.usage .rows,.usage .tall .rows{grid-template-columns:minmax(0,1fr);row-gap:12px;margin-top:16px}
+.usage .rows li{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;column-gap:14px;row-gap:3px;align-items:center;break-inside:avoid}
+.usage .rows li>span:first-child{grid-column:1/-1}
+.wide>h2.quiet{font-size:18px;margin-bottom:12px}
+footer{margin-top:44px;padding-bottom:56px;font-size:14px;color:var(--ink-2)}
+
+@media (max-width:860px){
+  .finding,.finding:has(.scenes .empty){grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "meter" "desc" "scenes" "say";grid-template-rows:none}
+  .say{position:static}
+  .finding .scenes,.finding:has(.scenes .empty) .say{margin-top:20px}
+  .sheet{grid-template-columns:minmax(0,1fr)}
+  .cell.tall{grid-row:auto}
+  .tall .rows{row-gap:12px}
+  .answers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}
+  .facts>div:nth-child(3){border-left:0}
+}
+@media (max-width:560px){
+  .wrap{width:calc(100% - 28px)}
+  .top .wrap{grid-template-columns:minmax(0,1fr) 104px;column-gap:8px;padding-top:18px}
+  .art{width:104px}
+  .title h1{font-size:27px}
+  .title p{font-size:14.5px}
+  .facts>div{padding:0 12px}
+  .facts b{font-size:27px}
+  section{margin-top:48px}
+  .notice{margin-top:0}
+  .finding,.finding:first-child{padding:22px 18px 24px}
+  .finding:first-child h3{font-size:20px}
+  .cell{padding:22px 18px 24px}
+  .rows{grid-template-columns:fit-content(10.5em) minmax(40px,1fr) auto;column-gap:10px;font-size:14.5px}
+  .result{grid-template-columns:minmax(0,1fr);justify-items:center;gap:22px}
+  .result .rows{width:100%}
+  .answers{gap:16px 10px}
+  .answers li{grid-template-columns:32px minmax(0,1fr);column-gap:8px;font-size:14px}
+  .answers svg{width:32px;height:32px}
+  .none{grid-template-columns:minmax(0,1fr);justify-items:center;padding:22px 18px}
+}
+@media print{
+  @page{margin:12mm}
+  body{font-size:14px}
+  .wrap{width:100%}
+  .say{position:static}
+  .top{border-radius:14px}
+  .top .wrap{padding-inline:18px}
+  section{margin-top:32px}
+  .notice{margin-top:0}
+  /* Columns that cross a page break overlap, so print puts everything in one column */
+  .cards,.finding,.finding:has(.scenes .empty),.sheet{display:block}
+  .finding,.finding:first-child{box-shadow:none;padding:20px 24px 22px}
+  .finding+.finding{margin-top:16px}
+  .finding .scenes,.finding .say,.finding:has(.scenes .empty) .say{margin-top:16px}
+  .finding:first-child .meter .now b{font-size:44px}
+  .facts{grid-template-columns:1.1fr 1.5fr 1fr 1fr}
+  .facts>div{padding:0 14px}
+  .facts>div:nth-child(3){border-left:1px solid var(--edge)}
+  .sheet{overflow:visible}
+  .cell{margin:0;border-left:0;padding:18px 24px 20px}
+  .cell:first-child{border-top:0}
+  .cell.result{display:grid}
+  .rows,.tall .rows{row-gap:8px;margin-top:12px}
+  h2,h3,h4{break-after:avoid}
+  .meter,.say li,.scenes li,.cell,.none,.overall,.result{break-inside:avoid}
+  .say .hint{display:none}
+  /* The notes stay together, with the end of the last section. Chrome keeps them there only if
+     no box that started on an earlier page is in between, so main and that section have no box */
+  main,section.wide{display:contents}
+  section.wide>h2{margin-top:32px}
+  footer{break-before:avoid;break-inside:avoid;margin-top:16px;padding-bottom:0}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <svg class="hill" viewBox="0 0 1200 92" preserveAspectRatio="none" aria-hidden="true"><path style="fill:var(--band-hill)" d="M0 52C180 8 330 14 520 44S900 84 1200 26V92H0Z"/></svg>
+  <div class="wrap">
+    <div class="title">
+      <h1>[[title]]</h1>
+      <p>{{period}}</p>
+      <p class="who">{{member}}</p>
+      <!-- show: records -->
+      <p class="who">{{records_note}}</p>
+      <!-- end: records -->
+    </div>
+    <svg class="art" viewBox="0 0 250 150" aria-hidden="true">
+      <g style="stroke:var(--accent-1)" fill="none" stroke-width="2.5" stroke-linecap="round"><path d="M22 150C24 124 20 106 12 90"/><path d="M23 128C30 118 36 114 44 112"/></g>
+      <g style="fill:var(--accent-2)"><path d="M12 92C0 84-1 70 5 60 16 68 19 80 12 92Z"/><path d="M42 113C46 101 56 96 68 98 64 110 54 116 42 113Z"/><path d="M21 122C10 122 3 115 1 106 13 105 20 111 21 122Z"/></g>
+      <path style="fill:var(--card);stroke:var(--ink)" stroke-width="2.5" stroke-linejoin="round" d="M76 14H206a14 14 0 0 1 14 14V88a14 14 0 0 1-14 14H112L90 122V102H76A14 14 0 0 1 62 88V28A14 14 0 0 1 76 14Z"/>
+      <g stroke-width="7" stroke-linecap="round"><path style="stroke:var(--bar-soft)" d="M82 38H190M82 78H134"/><path style="stroke:var(--bar-mid)" d="M82 58H172"/></g>
+      <path style="fill:var(--accent-2);stroke:var(--ink)" stroke-width="2.5" stroke-linejoin="round" d="M180 102 187 96 214 127a5 5 0 0 1-8 7Z"/>
+      <circle style="fill:var(--lead-card);stroke:var(--ink)" cx="163" cy="78" r="29" fill-opacity=".92" stroke-width="2.5"/>
+      <path style="stroke:var(--bar)" fill="none" stroke-width="8" stroke-linecap="round" d="M147 72H179"/><path style="stroke:var(--bar-soft)" fill="none" stroke-width="8" stroke-linecap="round" d="M150 88H170"/>
+    </svg>
+    <dl class="facts">
+      <div><dt>[[own_requests]]</dt><dd><b>{{own_requests}}</b>[[items_unit]]</dd></div>
+      <div><dt>[[claude_requests]]<small>[[claude_requests_note]]</small></dt><dd><b>{{claude_requests}}</b>[[items_unit]]</dd></div>
+      <div><dt>[[sessions]]</dt><dd><b>{{sessions}}</b>[[items_unit]]</dd></div>
+      <div><dt>[[active_days]]</dt><dd><b>{{active_days}}</b>[[days_unit]]</dd></div>
+    </dl>
+  </div>
+</header>
+
+<main>
+<section class="notice">
+  <div class="wrap wide">
+    <h2><svg class="ico" viewBox="0 0 34 34" aria-hidden="true"><path d="M13 25c0-4-5-6-5-12a9 9 0 0 1 18 0c0 6-5 8-5 12ZM13.500 30h7"/></svg>[[findings]]</h2>
+    <!-- show: cards -->
+    <div class="cards">
+      <!-- repeat: findings -->
+      <article class="finding">
+        <h3>{{title}}</h3>
+        <div class="meter" style="--v:{{v}}">
+          <p class="now">[[this_period]]<b>{{percent}}</b></p>
+          <div class="gauge" aria-hidden="true"><i></i></div>
+        </div>
+        <p class="desc">{{text}}</p>
+        <div class="scenes">
+          <h4>[[scenes]]</h4>
+          <!-- show: scenes -->
+          <ul>
+            <!-- repeat: scenes -->
+            <li><p>[[open_quote]]{{excerpt}}[[close_quote]]</p><p class="res">{{result}}</p></li>
+            <!-- end: scenes -->
+          </ul>
+          <!-- end: scenes -->
+          <!-- show: no_scenes -->
+          <p class="empty">[[no_scenes]]</p>
+          <!-- end: no_scenes -->
+        </div>
+        <div class="say">
+          <h4>[[tips]]</h4>
+          <ul>
+            <!-- repeat: tips -->
+            <li>{{tip}}</li>
+            <!-- end: tips -->
+          </ul>
+          <p class="hint">[[tips_hint]]</p>
+        </div>
+      </article>
+      <!-- end: findings -->
+    </div>
+    <!-- end: cards -->
+    <!-- show: no_cards -->
+    <div class="none">
+      <svg viewBox="0 0 150 110" aria-hidden="true">
+        <path style="stroke:var(--accent-3)" fill="none" stroke-width="4" stroke-linecap="round" d="M56 34c-7-8 7-12 0-22M76 34c-7-8 7-12 0-22"/>
+        <path style="fill:var(--bar-mid);stroke:var(--ink)" stroke-width="2.5" stroke-linejoin="round" d="M30 44H102V70a26 26 0 0 1-26 26H56A26 26 0 0 1 30 70Z"/>
+        <path style="stroke:var(--ink)" fill="none" stroke-width="2.5" d="M102 52h8a11 11 0 0 1 0 22h-9"/>
+        <path style="stroke:var(--ink)" fill="none" stroke-width="2.5" stroke-linecap="round" d="M18 102H122"/>
+      </svg>
+      <p><b><!-- show: nothing_found -->[[nothing_found]]<!-- end: nothing_found --><!-- show: no_requests -->[[no_requests]]<!-- end: no_requests --></b></p>
+    </div>
+    <!-- end: no_cards -->
+  </div>
+</section>
+
+<!-- show: numbers -->
+<section class="wrap">
+  <h2><svg class="ico" viewBox="0 0 34 34" aria-hidden="true"><path d="M7 27 9 20 23 6l5 5L14 25ZM20 9l5 5M17 29H28"/></svg>[[starting]]</h2>
+  <div class="sheet">
+    <div class="cell tall">
+      <h3>[[work]]</h3>
+      <p class="sub">[[one_per_request]]</p>
+      <ul class="rows">
+        <!-- repeat: work_rows -->
+        <li style="--v:{{v}}"><span>{{label}}</span><span class="track" aria-hidden="true"><i></i></span><span class="num">{{number}}</span></li>
+        <!-- end: work_rows -->
+      </ul>
+    </div>
+    <div class="cell">
+      <h3>[[condition]]</h3>
+      <p class="sub">[[one_per_request]]</p>
+      <div class="seg three" aria-hidden="true"><!-- repeat: condition_band --><i style="--v:{{v}}"></i><!-- end: condition_band --></div>
+      <ul class="key three">
+        <!-- repeat: condition_key -->
+        <li><span class="sw"></span>{{label}} <b>{{number}}</b></li>
+        <!-- end: condition_key -->
+      </ul>
+    </div>
+    <div class="cell">
+      <h3>[[condition_via]]</h3>
+      <p class="sub">[[condition_via_note]]</p>
+      <ul class="rows">
+        <!-- repeat: condition_via_rows -->
+        <li style="--v:{{v}}"><span>{{label}}</span><span class="track" aria-hidden="true"><i></i></span><span class="num">{{number}}</span></li>
+        <!-- end: condition_via_rows -->
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2><svg class="ico" viewBox="0 0 34 34" aria-hidden="true"><circle cx="7" cy="27" r="3"/><circle cx="27" cy="7" r="3"/><path d="M10 27H20a5 5 0 0 0 0-10H14A5 5 0 0 1 14 7H24"/></svg>[[along_the_way]]</h2>
+  <div class="sheet">
+    <div class="cell all">
+      <h3>[[judgments]]</h3>
+      <p class="sub">[[count_note]]</p>
+      <div class="seg four" aria-hidden="true"><!-- repeat: judgment_band --><i style="--v:{{v}}"></i><!-- end: judgment_band --></div>
+      <ul class="answers four">
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="bg" cx="20" cy="20" r="20"/><path class="g" d="M14.5 15.5a5.5 5.5 0 1 1 8 5c-1.800 1-2.500 1.900-2.500 3.700M20 29v.1"/></svg><span>{{asked_reason_label}}<span class="n"><b>{{asked_reason}}</b>[[times_unit]]</span></span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="bg" cx="20" cy="20" r="20"/><g class="g"><circle cx="18" cy="18" r="6.500"/><path d="M23 23 29 29"/></g></svg><span>{{asked_evidence_label}}<span class="n"><b>{{asked_evidence}}</b>[[times_unit]]</span></span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="bg" cx="20" cy="20" r="20"/><path class="g" d="M12 28 13.500 22.500 24 12l4 4L17.500 26.500Z"/></svg><span>{{added_own_label}}<span class="n"><b>{{added_own}}</b>[[times_unit]]</span></span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="bg" cx="20" cy="20" r="20"/><path class="g" d="M11 20H28M22 14l6 6-6 6"/></svg><span>{{accepted_label}}<span class="n"><b>{{accepted}}</b>[[times_unit]]</span></span></li>
+      </ul>
+    </div>
+    <div class="cell">
+      <h3>[[deviations]]</h3>
+      <p class="sub">[[count_note]]</p>
+      <ul class="rows">
+        <!-- repeat: deviation_rows -->
+        <li style="--v:{{v}}"><span>{{label}}</span><span class="track" aria-hidden="true"><i></i></span><span class="num">{{number}}</span></li>
+        <!-- end: deviation_rows -->
+      </ul>
+    </div>
+    <div class="cell">
+      <h3>[[noticed_by]]</h3>
+      <p class="sub">[[count_note]]</p>
+      <ul class="rows">
+        <!-- repeat: noticed_by_rows -->
+        <li style="--v:{{v}}"><span>{{label}}</span><span class="track" aria-hidden="true"><i></i></span><span class="num">{{number}}</span></li>
+        <!-- end: noticed_by_rows -->
+      </ul>
+    </div>
+    <div class="cell">
+      <h3>[[deviation_shares]]</h3>
+      <p class="sub">[[deviation_shares_note]]</p>
+      <ul class="rows pct">
+        <!-- repeat: share_rows -->
+        <li style="--v:{{v}}"><span>{{label}}</span><span class="track" aria-hidden="true"><i></i></span><span class="num">{{number}}</span></li>
+        <!-- end: share_rows -->
+      </ul>
+    </div>
+    <div class="cell">
+      <h3>[[other_events]]</h3>
+      <ul class="minor">
+        <li><svg class="ico" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 27V17L6 8M15 17l9-9M6 14V8h6M18 8h6v6"/></svg><span>[[course_changes]]</span><span><b>{{course_changes}}</b>[[times_unit]]</span></li>
+        <li><svg class="ico" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11"/><path d="M12 11v8M18 11v8"/></svg><span>[[stops]]</span><span><b>{{stops}}</b>[[times_unit]]</span></li>
+        <li><svg class="ico" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 23 10 7l6 16M6 18h8M19 23l1-4 6-6 3 3-6 6Z"/></svg><span>[[wording_fixes]]</span><span><b>{{wording_fixes}}</b>[[times_unit]]</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2><svg class="ico" viewBox="0 0 34 34" aria-hidden="true"><path d="M9 30V5M9 7c6-4 10 3 17 0v12c-7 3-11-4-17 0"/></svg>[[outcome]]</h2>
+  <div class="sheet">
+    <div class="cell all result">
+      <div class="ring" style="--v:{{done_v}}">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="on" cx="60" cy="60" r="52" pathLength="100"/></svg>
+        <p><span>{{done_label}}</span><b>{{done}}</b><span>{{out_of}}</span></p>
+      </div>
+      <ul class="rows">
+        <!-- repeat: outcome_rows -->
+        <li style="--v:{{v}}"><span>{{label}}</span><span class="track" aria-hidden="true"><i></i></span><span class="num">{{number}}</span></li>
+        <!-- end: outcome_rows -->
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="wrap wide">
+  <h2 class="quiet">[[overall]]</h2>
+  <dl class="overall">
+    <div><dt>[[work_time]]</dt><dd>{{work_time}}</dd></div>
+    <div><dt>[[tokens_in]]</dt><dd>{{tokens_in}}[[tokens_unit]]</dd></div>
+    <div><dt>[[tokens_out]]</dt><dd>{{tokens_out}}</dd></div>
+    <div><dt>[[compactions]]</dt><dd>{{compactions}}</dd></div>
+  </dl>
+  <div class="sheet usage">
+    <!-- show: skills -->
+    <div class="cell tall">
+      <h3>[[skills]]</h3>
+      <p class="sub">[[skills_note]]</p>
+      <ul class="rows">
+        <!-- repeat: skill_rows -->
+        <li style="--v:{{v}}"><span>{{label}}</span><span class="track" aria-hidden="true"><i></i></span><span class="num">{{number}}</span></li>
+        <!-- end: skill_rows -->
+      </ul>
+    </div>
+    <!-- end: skills -->
+    <!-- show: tools -->
+    <div class="cell">
+      <h3>[[tools]]</h3>
+      <p class="sub">[[tools_note]]</p>
+      <ul class="rows">
+        <!-- repeat: tool_rows -->
+        <li style="--v:{{v}}"><span>{{label}}</span><span class="track" aria-hidden="true"><i></i></span><span class="num">{{number}}</span></li>
+        <!-- end: tool_rows -->
+      </ul>
+    </div>
+    <!-- end: tools -->
+    <!-- show: models -->
+    <div class="cell">
+      <h3>[[models]]</h3>
+      <p class="sub">[[models_note]]</p>
+      <ul class="rows pct">
+        <!-- repeat: model_rows -->
+        <li style="--v:{{v}}"><span>{{label}}</span><span class="track" aria-hidden="true"><i></i></span><span class="num">{{number}}</span></li>
+        <!-- end: model_rows -->
+      </ul>
+    </div>
+    <!-- end: models -->
+  </div>
+</section>
+<!-- end: numbers -->
+</main>
+
+<footer class="wrap">
+  <!-- show: number_notes -->
+  <p>[[charts_note]]</p>
+  <p>[[open_quote]][[overall]][[close_quote]][[overall_note]]</p>
+  <!-- end: number_notes -->
+  <p>[[sharing_note]]</p>
+</footer>
+</body>
+</html>
